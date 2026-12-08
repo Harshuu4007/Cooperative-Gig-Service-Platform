@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sevai | Cooperative Gig Services</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+  <div class="brand" onclick="goHome()" role="button" tabindex="0" aria-label="Sevai home">
+    <span class="brand-mark"><img src="assets/logo.webp" alt="Sevai home logo"></span><span class="brand-name">Sevai</span>
+  </div>
+  <div class="top-actions"><span id="headerUser" class="user-chip"></span><button id="logoutBtn" class="btn ghost hidden" onclick="logout()">Log out</button></div>
+</header>
+<main>
+<section id="loginPage" class="page active">
+ <div class="auth-wrap">
+  <div class="hero"><div class="brand"><span class="brand-mark"><img src="assets/logo.webp" alt="Sevai home logo"></span><span class="brand-name">Sevai</span></div><h1>Good work. Stronger communities.</h1><p>Connecting people who need services with people who provide them.</p></div>
+  <div class="panel">
+   <h2>Welcome back</h2><p class="muted">Sign in to continue to Sevai.</p>
+   <div class="role-tabs" id="loginRoles">
+    <button class="role-tab selected" data-role="seeker" onclick="selectRole('seeker')">Service Seeker</button>
+    <button class="role-tab" data-role="provider" onclick="selectRole('provider')">Service Provider</button>
+   </div>
+   <form onsubmit="login(event)">
+    <label for="loginPhone">Phone / Admin username</label><input id="loginPhone" autocomplete="username" placeholder="Enter phone number or admin" required>
+    <label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Enter password" required>
+    <button class="btn full" type="submit">Log in</button>
+   </form>
+   <div class="link-row"><a href="#" onclick="showPage('providerRegisterPage');return false">New provider? Register here</a><a href="#" onclick="showPage('seekerSignupPage');return false">New seeker? Sign up</a></div>
+  </div>
+ </div>
+</section>
+
+<section id="providerRegisterPage" class="page">
+ <div class="auth-wrap"><div class="section-head"><h1>Join Sevai as a provider</h1><p>Share your skills and serve your community.</p></div>
+ <div class="panel"><form id="providerForm" onsubmit="registerProvider(event)">
+  <label for="pName">Full name</label><input id="pName" required placeholder="Your name">
+  <label for="pPhone">Phone number</label><input id="pPhone" required inputmode="tel" pattern="[0-9]{10}" maxlength="10" placeholder="10-digit phone number">
+  <label for="pPass">Password</label><input id="pPass" required type="password" minlength="4" placeholder="Create a password">
+  <label for="pArea">Area / locality</label><input id="pArea" required placeholder="e.g. Anna Nagar">
+  <label>Skills (select one or more)</label><div class="check-grid" id="skillChecks"></div>
+  <label for="pPrice">Price per job (₹)</label><input id="pPrice" required type="number" min="1" placeholder="e.g. 500">
+  <label for="pProof">ID proof upload (UI only)</label><input id="pProof" type="file" accept="image/*,.pdf">
+  <p class="small">Demo only: ID proof is not uploaded or stored. Use sample details, not real sensitive documents.</p>
+  <button class="btn full" type="submit">Submit registration</button><div class="link-row"><a href="#" onclick="showPage('loginPage');return false">Back to login</a></div>
+ </form></div></div>
+</section>
+
+<section id="seekerSignupPage" class="page"><div class="auth-wrap"><div class="section-head"><h1>Create seeker account</h1><p>Find trusted local services with Sevai.</p></div><div class="panel"><form onsubmit="signupSeeker(event)">
+<label for="sName">Full name</label><input id="sName" required placeholder="Your name"><label for="sPhone">Phone number</label><input id="sPhone" required pattern="[0-9]{10}" maxlength="10" inputmode="tel" placeholder="10-digit phone number"><label for="sPass">Password</label><input id="sPass" required type="password" minlength="4" placeholder="Create a password"><label for="sArea">Area / locality</label><input id="sArea" required placeholder="Your area"><label>Skills / services you are interested in</label><div class="check-grid seeker-skills" id="seekerSkillChecks"></div><button class="btn full">Create account</button></form><div class="link-row"><a href="#" onclick="showPage('loginPage');return false">Back to login</a></div></div></div></section>
+
+<section id="pendingPage" class="page"><div class="auth-wrap"><div class="panel"><span class="pill orange">Verification Pending</span><h1 style="margin-top:15px">Thanks for registering!</h1><p class="muted">Your provider profile has been submitted. The community admin will review your ID proof before you can access the provider dashboard.</p><div class="tracker"><div class="step done">Submitted</div><div class="step">Under review</div><div class="step">Verified</div></div><div id="pendingReason" class="notice hidden"></div><p class="small">Your dashboard becomes available only after approval.</p><button class="btn full" onclick="refreshVerification()">Check verification status</button><button class="btn secondary full" onclick="logout()">Back to login</button></div></div></section>
+
+<section id="seekerHomePage" class="page">
+ <div class="section-head"><span class="pill orange">Community services, closer to home</span><h1 style="margin-top:12px">What do you need help with?</h1><p>Find skilled people in your neighbourhood.</p></div>
+ <div class="panel">
+  <div class="search-grid">
+   <div><label for="searchCategory">Service category</label><select id="searchCategory"><option value="">Choose service</option><option>Plumber</option><option>Electrician</option><option>Cleaner</option></select></div>
+   <div><label for="searchArea">Location</label><input id="searchArea" placeholder="Your area"></div>
+   <div><label for="searchDate">Date</label><input id="searchDate" type="date"></div>
+   <div><label for="searchTime">Time</label><input id="searchTime" type="time"></div>
+   <div class="wide"><button class="btn full" style="margin:0" onclick="searchProviders()">Find providers</button></div>
+  </div>
+ </div>
+ <div class="row" style="margin:24px 0 12px"><h2 style="margin:0">Available providers</h2><span class="small" id="resultCount"></span></div>
+ <div id="providerResults" class="stack"></div>
+</section>
+
+<section id="bookingPage" class="page"><div class="section-head"><h1>Confirm your service</h1><p>Review the request before sending it to a provider.</p></div><div class="grid">
+ <div class="panel"><h2>Booking details</h2><label for="bookCategory">Service</label><select id="bookCategory"><option value="">Choose service</option><option>Plumber</option><option>Electrician</option><option>Cleaner</option></select><label for="bookArea">Location</label><input id="bookArea" placeholder="Area / locality"><label for="bookDate">Date</label><input id="bookDate" type="date"><label for="bookTime">Time</label><input id="bookTime" type="time"><label for="bookNotes">Work details</label><textarea id="bookNotes" rows="3" placeholder="Briefly describe the work"></textarea></div>
+ <div class="panel"><h2>Price estimate</h2><p class="muted">Provider's listed price per job</p><div class="price" id="bookingPrice">₹—</div><p class="small">Final amount may be confirmed with the provider before the service.</p><div id="requestStatus" class="notice hidden"></div><button class="btn full" onclick="handleRequest()">Confirm & request provider</button><button class="btn secondary full" onclick="showPage('seekerHomePage')">Back to providers</button></div>
+ </div><div id="bookingTrackerPanel" class="panel hidden" style="margin-top:16px"></div>
+</section>
+
+<section id="myBookingsPage" class="page"><div class="section-head"><h1>My bookings</h1><p>Track your service requests and completed jobs.</p></div><div id="myBookingsList" class="stack"></div></section><section id="seekerProfilePage" class="page">
+<div class="section-head"><h1>My profile</h1><p>View and update your service seeker details.</p></div>
+<div class="auth-wrap"><div class="panel"><form onsubmit="saveSeekerProfile(event)">
+<label for="seekerEditName">Full name</label><input id="seekerEditName" required>
+<label for="seekerEditPhone">Phone number</label><input id="seekerEditPhone" readonly>
+<label for="seekerEditArea">Area / locality</label><input id="seekerEditArea" required>
+<label>Skills / services you are interested in</label><div class="check-grid" id="seekerEditSkills"></div>
+<button class="btn full" type="submit">Save profile</button>
+</form></div></div></section>
+
+<section id="providerDashboardPage" class="page">
+ <div class="row section-head"><div><span class="pill">Verified provider</span><h1 style="margin-top:10px">Provider dashboard</h1><p class="muted">Manage incoming work and your profile.</p></div><div class="row"><span id="availabilityText">Available</span><label class="switch" style="margin:0"><input id="availabilityToggle" type="checkbox" checked onchange="toggleAvailability()"><span class="slider"></span></label></div></div>
+ <div class="stats"><div class="stat"><strong id="earningsTotal">₹0</strong><span>Total payout</span></div><div class="stat"><strong id="providerRating">—</strong><span>Average rating</span></div><div class="stat"><strong id="jobsCount">0</strong><span>Completed jobs</span></div></div>
+ <div class="grid"><div class="panel"><h2>Incoming job orders</h2><div id="incomingOrders" class="stack"></div></div><div class="panel"><h2>My profile & skills</h2><form onsubmit="saveProviderProfile(event)"><label for="editName">Name</label><input id="editName" required><label for="editArea">Area</label><input id="editArea" required><label>Skills</label><div id="editSkills" class="check-grid"></div><label for="editPrice">Price per job (₹)</label><input id="editPrice" type="number" min="1" required><button class="btn full">Save profile</button></form></div></div>
+ <div class="panel" style="margin-top:16px"><h2>Earnings</h2><div class="table-wrap"><table><thead><tr><th>Date</th><th>Job</th><th>Amount</th><th>Co-op fee</th><th>Payout</th></tr></thead><tbody id="earningsRows"></tbody></table></div><p id="earningsFoot" class="muted" style="margin:14px 0 0"></p></div>
+ <div class="panel" style="margin-top:16px"><h2>Ratings received</h2><div id="ratingsList"></div></div>
+</section>
+
+<section id="adminPage" class="page"><div class="section-head"><span class="pill orange">Community administration</span><h1 style="margin-top:10px">Admin panel</h1><p>Review provider registrations and manage disputes.</p></div>
+ <div class="panel"><h2>Pending provider verifications</h2><div id="pendingProviders" class="stack"></div></div>
+ <div class="panel" style="margin-top:16px"><h2>Disputes</h2><div class="table-wrap"><table><thead><tr><th>Booking</th><th>Issue</th><th>Status</th><th>Update</th></tr></thead><tbody id="disputeRows"></tbody></table></div></div>
+</section>
+
+<section id="verificationResultPage" class="page"><div class="auth-wrap"><div class="panel"><h1 id="verificationTitle">Verification update</h1><p id="verificationMessage" class="muted"></p><button class="btn full" onclick="showPage('loginPage')">Go to login</button></div></div></section>
+</main>
+<nav id="bottomNav" class="bottom-nav hidden" aria-label="Main navigation"></nav>
+<footer class="footer"><strong>Sevai</strong></footer>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="script.js"></script>
+</body>
+</html>
